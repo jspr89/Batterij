@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijn Batterij</title>
+<style>
+:root{
+  --green:#A4CFAF;--green-bg:#EAF3ED;
+  --yellow:#F0D477;--yellow-bg:#F6F1E2;
+  --orange:#EBA675;--orange-bg:#F7ECE4;
+  --red:#D99494;--red-bg:#F5EAEA;
+  --ink:#28332d;--muted:#69766e;--line:#e4e9e5;--paper:#fff;--wash:#f7f9f7;
+  --shadow:0 8px 26px rgba(34,55,42,.06);--radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:#fff;border-bottom:1px solid var(--line);padding:20px max(20px,calc((100vw - 1000px)/2))}
+.header-inner{max-width:1000px;margin:auto;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--green-bg);display:grid;place-items:center;font-size:23px}
+h1{font-size:1.35rem;margin:0;font-weight:750}
+.sub{font-size:.88rem;color:var(--muted)}
+main{max-width:1000px;margin:24px auto;padding:0 18px 100px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:22px}
+nav button{border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 6px;color:var(--muted);font-size:.86rem}
+nav button.active{border-color:#9bbda5;background:var(--green-bg);color:#294c35;font-weight:700}
+nav .ico{display:block;font-size:1.2rem;margin-bottom:2px}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:1.35rem;margin:0 0 5px}
+.lead{color:var(--muted);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:14px 0;box-shadow:var(--shadow)}
+.battery-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.level{font-size:2rem;font-weight:800;letter-spacing:-.04em}
+.battery{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin:17px 0 12px}
+.segment{height:25px;border-radius:6px;background:#edf0ed;border:1px solid #e6ebe7}
+.segment.filled{background:var(--battery-color);border-color:var(--battery-color)}
+.battery-actions{display:flex;gap:9px}
+.btn{border:0;border-radius:11px;padding:10px 15px;background:#eaf1eb;color:#294c35;font-weight:650}
+.btn.primary{background:#476b52;color:#fff}.btn.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:#f8eaea;color:#8b4545}
+.btn.small{padding:7px 10px;font-size:.86rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--muted);font-size:.9rem}
+.activity{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.activity:last-child{border-bottom:0}
+.activity-name{font-weight:650}.activity-meta{font-size:.85rem;color:var(--muted)}
+.pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:.78rem;background:#f0f3f0;color:#58665c}
+form .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}
+label{font-size:.88rem;font-weight:650}
+input,select,textarea{width:100%;border:1px solid #dfe6e0;border-radius:10px;padding:10px 11px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:82px}
+form .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.day-tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}
+.day-tabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;color:var(--muted)}
+.day-tabs button.active{background:var(--green-bg);border-color:var(--green);color:#294c35;font-weight:700}
+.library-group{margin-top:16px}.library-group h3{font-size:1rem;margin:0 0 5px}
+.stop-card{background:#fff;border:1.5px solid var(--tone);border-radius:17px;padding:18px 19px;margin:14px 0}
+.stop-head{display:flex;align-items:center;gap:9px;font-weight:750;margin-bottom:13px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--tone)}
+.answer-block{padding:10px 0;border-bottom:1px solid #edf0ed}
+.answer-block:last-of-type{border-bottom:0}
+.question{font-size:.9rem;font-weight:700;margin-bottom:4px}
+.answer{white-space:pre-wrap;color:#46534a;min-height:1.5em}
+.answer.empty{color:#9aa39c;font-style:italic}
+.edit-fields{display:none;margin-top:7px}.stop-card.editing .edit-fields{display:block}
+.stop-card.editing .answer{display:none}
+.stop-actions{display:flex;justify-content:flex-end;margin-top:13px}
+.save-note{font-size:.8rem;color:var(--muted);margin-right:auto;align-self:center}
+.empty{color:var(--muted);padding:12px 0}
+footer{text-align:center;color:#8a958d;font-size:.8rem;margin-top:28px}
+@media(max-width:600px){
+ main{margin-top:16px;padding:0 12px 90px}
+ nav{gap:5px}nav button{font-size:.7rem;padding:8px 2px;border-radius:10px}nav .ico{font-size:1.05rem}
+ .card{padding:16px}.battery{gap:4px}.segment{height:19px}
+ form .grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+ .activity{align-items:flex-start}.activity .right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="logo">🔋</div><div><h1>Mijn Batterij</h1><div class="sub">Inzicht in je energie, op jouw manier</div></div></div></header>
+<main>
+<nav aria-label="Hoofdnavigatie">
+<button class="active" data-tab="dashboard"><span class="ico">⌂</span>Dashboard</button>
+<button data-tab="week"><span class="ico">▦</span>Weekplanner</button>
+<button data-tab="vreters"><span class="ico">▱</span>Vreters</button>
+<button data-tab="opladers"><span class="ico">ϟ</span>Opladers</button>
+<button data-tab="stoplicht"><span class="ico">🚦</span>Stoplicht</button>
+</nav>
+
+<section id="dashboard" class="panel active">
+<h2>Goed om je weer te zien</h2><p class="lead">Hoe vol is jouw batterij vandaag?</p>
+<div class="card">
+<div class="battery-top"><div><div class="muted">Jouw batterij</div><div class="level"><span id="level">8</span> <span style="font-size:1rem;font-weight:550;color:var(--muted)">van 12 streepjes</span></div></div><span class="pill" id="battery-status">Geel</span></div>
+<div class="battery" id="battery" aria-label="Batterijniveau"></div>
+<div class="battery-actions"><button class="btn" id="minus">− Minder</button><button class="btn" id="plus">+ Meer</button></div>
+<p class="muted" style="margin:12px 0 0">Pas je batterij handmatig aan als dat beter past bij hoe je je voelt.</p>
+</div>
+<div class="card"><div class="row"><h3 style="margin:0">Planning van vandaag</h3><span class="muted" id="today-label"></span></div><div id="today-list"></div></div>
+</section>
+
+<section id="week" class="panel">
+<h2>Weekplanner</h2><p class="lead">Plan activiteiten op de dag die voor jou past. Je batterij verandert pas wanneer je iets als uitgevoerd markeert.</p>
+<div class="card"><form id="activity-form"><div class="grid">
+<div class="field full"><label for="act-name">Activiteit</label><input id="act-name" required placeholder="Bijvoorbeeld: boodschappen doen"></div>
+<div class="field"><label for="act-date">Datum</label><input id="act-date" type="date" required></div>
+<div class="field"><label for="act-time">Tijd</label><input id="act-time" type="time"></div>
+<div class="field"><label for="act-kind">Soort activiteit</label><select id="act-kind"><option value="vreter">Energievreter</option><option value="oplader">Oplader</option><option value="gewoon">Gewone activiteit</option></select></div>
+<div class="field"><label for="act-energy">Batterijstreepjes</label><input id="act-energy" type="number" min="1" max="12" value="2"></div>
+</div><div class="actions"><button class="btn primary" type="submit">Activiteit toevoegen</button></div></form></div>
+<div class="card"><div class="row"><h3 style="margin:0">Jouw planning</h3><span class="muted" id="week-range"></span></div><div class="day-tabs" id="day-tabs"></div><div id="day-list"></div></div>
+</section>
+
+<section id="vreters" class="panel">
+<h2>Mijn energievreters</h2><p class="lead">Activiteiten die energie kosten. Voeg je eigen energievreters toe.</p>
+<div class="card"><form id="vreter-form"><div class="grid"><div class="field"><label for="vreter-name">Naam</label><input id="vreter-name" required placeholder="Bijvoorbeeld: reizen"></div><div class="field"><label for="vreter-energy">Aantal streepjes</label><input id="vreter-energy" type="number" min="1" max="12" value="2" required></div></div><div class="actions"><button class="btn primary">Energievreter toevoegen</button></div></form><div id="vreter-list"></div></div>
+</section>
+
+<section id="opladers" class="panel">
+<h2>Mijn opladers</h2><p class="lead">Dingen waar je energie van krijgt. Voeg toe wat jou helpt opladen.</p>
+<div class="card"><form id="oplader-form"><div class="grid"><div class="field"><label for="oplader-name">Naam</label><input id="oplader-name" required placeholder="Bijvoorbeeld: muziek luisteren"></div><div class="field"><label for="oplader-energy">Aantal streepjes</label><input id="oplader-energy" type="number" min="1" max="12" value="2" required></div></div><div class="actions"><button class="btn primary">Oplader toevoegen</button></div></form><div id="oplader-list"></div></div>
+</section>
+
+<section id="stoplicht" class="panel">
+<h2>Mijn stoplicht</h2><p class="lead">Herken je signalen en ontdek wat je op verschillende momenten nodig hebt. Je antwoorden zijn persoonlijk.</p>
+<div id="stoplight-cards"></div>
+</section>
+<footer>Mijn Batterij · Jouw energie, jouw tempo</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const todayISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const dateLabel=s=>new Date(s+'T12:00:00').toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+const defaults={
+battery:8,activities:[],
+vreters:[{name:'Boodschappen doen',energy:2},{name:'Huishouden',energy:2},{name:'Sociale afspraak',energy:3},{name:'Reizen',energy:2},{name:'Drukke omgeving',energy:3}],
+opladers:[{name:'Muziek luisteren',energy:2},{name:'Wandelen',energy:2},{name:'Kopje thee drinken',energy:1},{name:'Even alleen zijn',energy:3}],
+stoplight:{
+green:['','',''],yellow:['','',''],orange:['','',''],red:['','','']
+}};
+let data;try{data=JSON.parse(localStorage.getItem('mijnBatterijData'))||structuredClone(defaults)}catch(e){data=structuredClone(defaults)}
+data={...structuredClone(defaults),...data};data.vreters=data.vreters||[];data.opladers=data.opladers||[];data.activities=data.activities||[];data.stoplight={...defaults.stoplight,...(data.stoplight||{})};
+const persist=()=>localStorage.setItem('mijnBatterijData',JSON.stringify(data));
+const today=todayISO();
+let selectedDate=today;
+const weekdayNames=['zo','ma','di','wo','do','vr','za'];
+function batteryColor(){let n=data.battery;return n>=9?['#A4CFAF','Groen']:n>=6?['#F0D477','Geel']:n>=3?['#EBA675','Oranje']:['#D99494','Rood']}
+function renderBattery(){let [c,label]=batteryColor();$('battery').style.setProperty('--battery-color',c);$('battery').innerHTML=Array.from({length:12},(_,i)=>`<span class="segment ${i<data.battery?'filled':''}"></span>`).join('');$('level').textContent=data.battery;$('battery-status').textContent=label;$('battery-status').style.background=c+'55'}
+function renderActivities(list,target,withDate=false){if(!list.length){target.innerHTML='<div class="empty">Nog geen activiteiten gepland.</div>';return}
+target.innerHTML=list.map(a=>`<div class="activity"><div><div class="activity-name">${esc(a.name)}</div><div class="activity-meta">${a.time?esc(a.time)+' · ':''}${withDate?dateLabel(a.date)+' · ':''}${kindLabel(a.kind)} · ${a.kind==='oplader'?'+':'−'}${a.energy} streepjes</div></div><div class="right">${a.done?'<span class="pill">Uitgevoerd</span>':`<button class="btn small" data-done="${a.id}">Uitgevoerd</button>`}<button class="btn small outline" data-delete="${a.id}" aria-label="Verwijderen">Verwijder</button></div></div>`).join('');
+}
+function kindLabel(k){return k==='vreter'?'Energievreter':k==='oplader'?'Oplader':'Gewone activiteit'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderToday(){$('today-label').textContent=dateLabel(today);renderActivities(data.activities.filter(a=>a.date===today).sort((a,b)=>(a.time||'').localeCompare(b.time||'')),$('today-list'))}
+function startOfWeek(s){let d=new Date(s+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function renderWeek(){let start=startOfWeek(today);let dates=Array.from({length:7},(_,i)=>{let d=new Date(start);d.setDate(d.getDate()+i);return d.toISOString().slice(0,10)});$('week-range').textContent=dates[0].slice(8)+' – '+dates[6].slice(8);$('day-tabs').innerHTML=dates.map(d=>`<button class="${selectedDate===d?'active':''}" data-date="${d}">${weekdayNames[new Date(d+'T12:00:00').getDay()]} ${new Date(d+'T12:00:00').getDate()}</button>`).join('');renderActivities(data.activities.filter(a=>a.date===selectedDate).sort((a,b)=>(a.time||'').localeCompare(b.time||'')),$('day-list'))}
+function renderLibrary(kind){let arr=data[kind];let target=$(kind==='vreters'?'vreter-list':'oplader-list');let title=kind==='vreters'?'energievreter':'oplader';target.innerHTML=arr.length?arr.map((x,i)=>`<div class="activity"><div><div class="activity-name">${esc(x.name)}</div><div class="activity-meta">${x.energy} batterijstreepje${x.energy===1?'':'s'} ${kind==='vreters'?'nodig':'terug'}</div></div><button class="btn small danger" data-libdel="${kind}:${i}">Verwijderen</button></div>`).join(''):'<div class="empty">Je hebt nog geen '+title+' toegevoegd.</div>'}
+const stopConfig=[
+{key:'green',name:'Groen',subtitle:'Ik voel me goed',tone:'var(--green)',questions:['Wat merk ik aan mezelf?','Wat merken anderen aan mij?','Wat kan ik doen om in het groen te blijven?']},
+{key:'yellow',name:'Geel',subtitle:'Ik begin signalen te merken',tone:'var(--yellow)',questions:['Wat merk ik aan mezelf?','Wat merken anderen aan mij?','Wat kan ik doen om van geel terug naar groen te gaan?']},
+{key:'orange',name:'Oranje',subtitle:'Ik raak overbelast',tone:'var(--orange)',questions:['Wat merk ik aan mezelf?','Wat merken anderen aan mij?','Wat kan ik doen om van oranje naar geel of groen te gaan?']},
+{key:'red',name:'Rood',subtitle:'Ik ben over mijn grens',tone:'var(--red)',questions:['Wat merk ik aan mezelf?','Wat merken anderen aan mij?','Wat heb ik nodig om van rood naar oranje te gaan?']}
+];
+function renderStoplight(){$('stoplight-cards').innerHTML=stopConfig.map(c=>`<article class="stop-card" style="--tone:${c.tone}" data-stop="${c.key}"><div class="stop-head"><span class="dot"></span>${c.name} – ${c.subtitle}</div>${c.questions.map((q,i)=>`<div class="answer-block"><div class="question">${q}</div><div class="answer" id="answer-${c.key}-${i}"></div><div class="edit-fields"><textarea aria-label="${q}" data-answer="${c.key}:${i}" placeholder="Schrijf hier je antwoord..."></textarea></div></div>`).join('')}<div class="stop-actions"><span class="save-note" aria-live="polite"></span><button class="btn small outline edit-stop">✎ Bewerken</button><button class="btn small primary save-stop" style="display:none">Antwoorden opslaan</button></div></article>`).join('');
+stopConfig.forEach(c=>c.questions.forEach((q,i)=>{let val=data.stoplight[c.key]?.[i]||'';$('answer-'+c.key+'-'+i).textContent=val||'Nog geen antwoord ingevuld.';$('answer-'+c.key+'-'+i).classList.toggle('empty',!val);let ta=document.querySelector(`[data-answer="${c.key}:${i}"]`);ta.value=val;}));
+}
+$('stoplight-cards').addEventListener('click',e=>{let card=e.target.closest('.stop-card');if(!card)return;if(e.target.closest('.edit-stop')){card.classList.add('editing');card.querySelector('.edit-stop').style.display='none';card.querySelector('.save-stop').style.display='inline-block';card.querySelectorAll('textarea').forEach(t=>t.style.borderColor='var(--tone)');}
+if(e.target.closest('.save-stop')){let key=card.dataset.stop;card.querySelectorAll('textarea').forEach(t=>{let [k,i]=t.dataset.answer.split(':');data.stoplight[k][+i]=t.value.trim();});persist();let c=stopConfig.find(x=>x.key===key);c.questions.forEach((q,i)=>{let el=$('answer-'+key+'-'+i),v=data.stoplight[key][i];el.textContent=v||'Nog geen antwoord ingevuld.';el.classList.toggle('empty',!v)});card.classList.remove('editing');card.querySelector('.edit-stop').style.display='inline-block';card.querySelector('.save-stop').style.display='none';card.querySelector('.save-note').textContent='Opgeslagen';setTimeout(()=>{let n=card.querySelector('.save-note');if(n)n.textContent=''},2200);}});
+$('stoplight-cards').addEventListener('input',e=>{if(e.target.matches('textarea[data-answer]')){let card=e.target.closest('.stop-card');card.querySelector('.save-note').textContent='Niet opgeslagen';}});
+function refresh(){renderBattery();renderToday();renderWeek();renderLibrary('vreters');renderLibrary('opladers')}
+$('plus').onclick=()=>{data.battery=Math.min(12,data.battery+1);persist();renderBattery()};
+$('minus').onclick=()=>{data.battery=Math.max(0,data.battery-1);persist();renderBattery()};
+$('activity-form').addEventListener('submit',e=>{e.preventDefault();let name=$('act-name').value.trim(),date=$('act-date').value;if(!name||!date)return;data.activities.push({id:Date.now().toString(),name,date,time:$('act-time').value,kind:$('act-kind').value,energy:Math.max(1,Math.min(12,Number($('act-energy').value)||1)),done:false});persist();e.target.reset();$('act-date').value=today;$('act-energy').value=2;selectedDate=date;refresh();});
+$('day-tabs').addEventListener('click',e=>{let b=e.target.closest('[data-date]');if(!b)return;selectedDate=b.dataset.date;renderWeek()});
+document.addEventListener('click',e=>{let done=e.target.closest('[data-done]');if(done){let a=data.activities.find(x=>x.id===done.dataset.done);if(a&&!a.done){a.done=true;if(a.kind==='vreter')data.battery=Math.max(0,data.battery-a.energy);if(a.kind==='oplader')data.battery=Math.min(12,data.battery+a.energy);persist();refresh();}return}
+let del=e.target.closest('[data-delete]');if(del){data.activities=data.activities.filter(a=>a.id!==del.dataset.delete);persist();refresh();return}
+let lib=e.target.closest('[data-libdel]');if(lib){let [k,i]=lib.dataset.libdel.split(':');data[k].splice(+i,1);persist();renderLibrary(k);}});
+$('vreter-form').addEventListener('submit',e=>{e.preventDefault();data.vreters.push({name:$('vreter-name').value.trim(),energy:+$('vreter-energy').value});persist();e.target.reset();$('vreter-energy').value=2;renderLibrary('vreters')});
+$('oplader-form').addEventListener('submit',e=>{e.preventDefault();data.opladers.push({name:$('oplader-name').value.trim(),energy:+$('oplader-energy').value});persist();e.target.reset();$('oplader-energy').value=2;renderLibrary('opladers')});
+document.querySelector('nav').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
+$('act-date').value=today;
+renderStoplight();refresh();
+})();
+</script>
+</body></html>
